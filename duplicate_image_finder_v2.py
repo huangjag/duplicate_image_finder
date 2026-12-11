@@ -1329,6 +1329,17 @@ def run_temp_scan(root, db_dir='.', visual=True, threshold=DEFAULT_THRESHOLD, wo
         conn.close()
 
     print('\n' + '-' * 50)
+    del_choice = input('是否删除临时库已扫描出来的重复文件 (移入回收站)? [y/N]: ').strip().lower()
+    if del_choice in ('y', 'yes'):
+        conn = open_db(temp_db_path)
+        try:
+            delete_duplicates(conn, temp_db_path)
+        except KeyboardInterrupt:
+            print('\n删除已中断。')
+        finally:
+            conn.close()
+
+    print('\n' + '-' * 50)
     choice = input(f'临时扫描完成。是否删除临时数据库 ({TEMP_DB_FILENAME})? [Y/n]: ').strip().lower()
     if choice != 'n':
         for f in [temp_db_path, temp_db_path + '-wal', temp_db_path + '-shm']:
